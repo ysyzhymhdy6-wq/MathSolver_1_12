@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>MathSolver 1-12</title>
+  <style>
+    body { font-family: sans-serif; margin: 0; padding: 20px; background: #111827; color: #f9fafb; }
+    .card { max-width: 520px; margin: 0 auto; background: #1f2937; padding: 20px; border-radius: 14px; }
+    input, button { width: 100%; padding: 12px; margin-top: 10px; border-radius: 10px; border: 0; font-size: 16px; box-sizing: border-box; }
+    button { background: #2563eb; color: #fff; font-weight: bold; }
+    .out { margin-top: 14px; padding: 12px; background: #0f172a; border-radius: 10px; min-height: 44px; }
+    .credit { margin-top: 14px; font-size: 13px; color: #9ca3af; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>حل‌کننده ریاضی پایه ۱ تا ۱۲</h2>
+    <input id="expr" placeholder="مثلاً 2*x + 4 = 10 یا (12+8)*3" />
+    <button onclick="solve()">محاسبه</button>
+    <div id="out" class="out">نتیجه اینجا نمایش داده می‌شود.</div>
+    <div class="credit">سازنده: عیسئ زهی</div>
+  </div>
+  <script>
+    function solve() {
+      const raw = document.getElementById("expr").value.trim();
+      const out = document.getElementById("out");
+      try {
+        if (raw.includes("=")) {
+          const [l, r] = raw.split("=");
+          const fnL = new Function("x", "return " + l.replace(/(\d)x/g, "$1*x"));
+          const fnR = new Function("x", "return " + r.replace(/(\d)x/g, "$1*x"));
+          const a = fnL(1) - fnL(0) - (fnR(1) - fnR(0));
+          const b = fnL(0) - fnR(0);
+          out.textContent = a === 0 ? "معادله بدون جواب یکتا است." : "x = " + (-b / a);
+        } else {
+          const val = Function('"use strict"; return (' + raw + ')')();
+          out.textContent = "جواب: " + val;
+        }
+      } catch {
+        out.textContent = "عبارت معتبر نیست.";
+      }
+    }
+  </script>
+</body>
+</html>
