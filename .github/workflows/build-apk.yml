@@ -28,6 +28,11 @@ jobs:
           java-version: '17'
           cache: 'gradle'
 
+      - name: Prepare webDir
+        run: |
+          mkdir -p www
+          cp index.html www/index.html
+
       - name: Add Android platform if missing
         run: |
           if [ ! -d "android" ]; then
