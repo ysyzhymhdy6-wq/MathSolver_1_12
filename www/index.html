@@ -1,46 +1,408 @@
+
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>MathSolver 1-12</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حل‌کننده ریاضی پایه ۱ تا ۱۲</title>
   <style>
-    body { font-family: sans-serif; margin: 0; padding: 20px; background: #111827; color: #f9fafb; }
-    .card { max-width: 520px; margin: 0 auto; background: #1f2937; padding: 20px; border-radius: 14px; }
-    input, button { width: 100%; padding: 12px; margin-top: 10px; border-radius: 10px; border: 0; font-size: 16px; box-sizing: border-box; }
-    button { background: #2563eb; color: #fff; font-weight: bold; }
-    .out { margin-top: 14px; padding: 12px; background: #0f172a; border-radius: 10px; min-height: 44px; }
-    .credit { margin-top: 14px; font-size: 13px; color: #9ca3af; text-align: center; }
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --input: #0b1220;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --btn: #334155;
+      --error: #f87171;
+      --ok: #34d399;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px;
+    }
+    .app {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.35);
+      align-self: flex-start;
+    }
+    h1 { margin: 0 0 14px; font-size: 1.25rem; text-align: center; }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tab {
+      border: 0;
+      border-radius: 10px;
+      padding: 9px 6px;
+      background: var(--btn);
+      color: var(--text);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .tab.active { background: var(--accent); font-weight: 700; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+    input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #475569;
+      background: var(--input);
+      color: var(--text);
+      font-size: 1.05rem;
+      direction: ltr;
+      text-align: left;
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 10px;
+      direction: ltr;
+    }
+    .chip {
+      border: 0;
+      border-radius: 8px;
+      padding: 7px 11px;
+      background: var(--btn);
+      color: var(--text);
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    button.primary {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.primary:hover { background: var(--accent-hover); }
+    button.secondary {
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--btn);
+      color: var(--text);
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .result {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--input);
+      min-height: 54px;
+      font-size: 1rem;
+      line-height: 1.6;
+      word-break: break-word;
+    }
+    .err { color: var(--error); }
+    .ok { color: var(--ok); font-weight: 700; }
+    .history {
+      margin-top: 16px;
+      border-top: 1px solid #334155;
+      padding-top: 12px;
+    }
+    .history-title { font-size: 0.85rem; color: var(--muted); margin-bottom: 8px; }
+    .history-item {
+      font-size: 0.85rem;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(11,18,32,.6);
+      margin-bottom: 6px;
+      direction: ltr;
+      text-align: left;
+    }
+    .footer { text-align: center; margin-top: 14px; font-size: 0.8rem; color: var(--muted); }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h2>حل‌کننده ریاضی پایه ۱ تا ۱۲</h2>
-    <input id="expr" placeholder="مثلاً 2*x + 4 = 10 یا (12+8)*3" />
-    <button onclick="solve()">محاسبه</button>
-    <div id="out" class="out">نتیجه اینجا نمایش داده می‌شود.</div>
-    <div class="credit">سازنده: عیسئ زهی</div>
+  <div class="app">
+    <h1>حل‌کننده ریاضی پایه ۱ تا ۱۲</h1>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="expr">عبارت‌ساز</button>
+      <button class="tab" data-tab="root">جذر و توان</button>
+      <button class="tab" data-tab="gcd">ب.م.م و ک.م.م</button>
+    </div>
+
+    <div id="panel-expr" class="panel active">
+      <label for="exprInput">عبارت ریاضی (جمع، تفریق، ضرب، تقسیم، پرانتز، ^)</label>
+      <input id="exprInput" type="text" placeholder="مثال: (12 + 8) * 3 - 4 / 2" />
+      <div class="chips" id="exprChips">
+        <button class="chip" data-val="+">+</button>
+        <button class="chip" data-val="-">-</button>
+        <button class="chip" data-val="*">*</button>
+        <button class="chip" data-val="/">/</button>
+        <button class="chip" data-val="^">^</button>
+        <button class="chip" data-val="(">(</button>
+        <button class="chip" data-val=")">)</button>
+        <button class="chip" data-val=".">.</button>
+      </div>
+      <button class="primary" id="calcExprBtn">محاسبه</button>
+      <button class="secondary" id="clearExprBtn">پاک کردن</button>
+      <div class="result" id="exprResult">نتیجه اینجا نمایش داده می‌شود.</div>
+    </div>
+
+    <div id="panel-root" class="panel">
+      <label for="baseInput">عدد پایه</label>
+      <input id="baseInput" type="number" step="any" placeholder="مثال: 144" />
+      <div class="row">
+        <div>
+          <label for="powInput">توان</label>
+          <input id="powInput" type="number" step="any" placeholder="مثال: 2" />
+        </div>
+        <div>
+          <label for="rootInput">فرجه جذر</label>
+          <input id="rootInput" type="number" step="any" value="2" />
+        </div>
+      </div>
+      <button class="primary" id="calcRootBtn">محاسبه توان و جذر</button>
+      <div class="result" id="rootResult">مقدار توان و جذر اینجا نمایش داده می‌شود.</div>
+    </div>
+
+    <div id="panel-gcd" class="panel">
+      <div class="row">
+        <div>
+          <label for="numA">عدد اول (صحیح)</label>
+          <input id="numA" type="number" step="1" placeholder="مثال: 24" />
+        </div>
+        <div>
+          <label for="numB">عدد دوم (صحیح)</label>
+          <input id="numB" type="number" step="1" placeholder="مثال: 36" />
+        </div>
+      </div>
+      <button class="primary" id="calcGcdBtn">محاسبه ب.م.م و ک.م.م</button>
+      <div class="result" id="gcdResult">ب.م.م و ک.م.م اینجا نمایش داده می‌شود.</div>
+    </div>
+
+    <div class="history">
+      <div class="history-title">تاریخچه آخرین محاسبات</div>
+      <div id="historyList"></div>
+    </div>
+
+    <div class="footer">سازنده: عیسی زهی</div>
   </div>
+
   <script>
-    function solve() {
-      const raw = document.getElementById("expr").value.trim();
-      const out = document.getElementById("out");
-      try {
-        if (raw.includes("=")) {
-          const [l, r] = raw.split("=");
-          const fnL = new Function("x", "return " + l.replace(/(\d)x/g, "$1*x"));
-          const fnR = new Function("x", "return " + r.replace(/(\d)x/g, "$1*x"));
-          const a = fnL(1) - fnL(0) - (fnR(1) - fnR(0));
-          const b = fnL(0) - fnR(0);
-          out.textContent = a === 0 ? "معادله بدون جواب یکتا است." : "x = " + (-b / a);
-        } else {
-          const val = Function('"use strict"; return (' + raw + ')')();
-          out.textContent = "جواب: " + val;
-        }
-      } catch {
-        out.textContent = "عبارت معتبر نیست.";
-      }
+    const historyItems = [];
+
+    function pushHistory(text) {
+      historyItems.unshift(text);
+      if (historyItems.length > 6) historyItems.pop();
+      const box = document.getElementById('historyList');
+      box.innerHTML = historyItems.map(t => `<div class="history-item">${t}</div>`).join('');
     }
+
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById('panel-' + tab.dataset.tab).classList.add('active');
+      });
+    });
+
+    const exprInput = document.getElementById('exprInput');
+    document.querySelectorAll('#exprChips .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        exprInput.value += btn.dataset.val;
+        exprInput.focus();
+      });
+    });
+
+    function evalExpression(raw) {
+      const normalized = raw
+        .replace(/[۰-۹]/g, d => String.fromCharCode(d.charCodeAt(0) - 1728))
+        .replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-')
+        .replace(/\s+/g, '');
+
+      if (!normalized) throw new Error('عبارتی وارد نشده است.');
+      if (!/^[0-9+\-*/^().]+$/.test(normalized)) {
+        throw new Error('کاراکتر نامعتبر در عبارت وجود دارد.');
+      }
+
+      const tokens = [];
+      let i = 0;
+      while (i < normalized.length) {
+        const ch = normalized[i];
+        if (/[0-9.]/.test(ch)) {
+          let num = ch;
+          i++;
+          while (i < normalized.length && /[0-9.]/.test(normalized[i])) {
+            num += normalized[i++];
+          }
+          if ((num.match(/\./g) || []).length > 1) throw new Error('عدد اعشاری نامعتبر است.');
+          tokens.push({ type: 'num', value: parseFloat(num) });
+        } else if (ch === '(' || ch === ')') {
+          tokens.push({ type: ch });
+          i++;
+        } else if ('+-*/^'.includes(ch)) {
+          const prev = tokens[tokens.length - 1];
+          const isUnary = !prev || prev.type === '(' || prev.type === 'op' || prev.type === 'u-';
+          if (ch === '-' && isUnary) {
+            tokens.push({ type: 'u-' });
+          } else if (ch === '+' && isUnary) {
+            // نادیده گرفتن + یکانی
+          } else {
+            tokens.push({ type: 'op', value: ch });
+          }
+          i++;
+        }
+      }
+
+      const prec = { 'u-': 4, '^': 3, '*': 2, '/': 2, '+': 1, '-': 1 };
+      const rightAssoc = { 'u-': true, '^': true };
+      const output = [];
+      const ops = [];
+
+      for (const tok of tokens) {
+        if (tok.type === 'num') {
+          output.push(tok);
+        } else if (tok.type === 'op' || tok.type === 'u-') {
+          const opName = tok.type === 'u-' ? 'u-' : tok.value;
+          while (ops.length) {
+            const top = ops[ops.length - 1];
+            if (top.type === '(') break;
+            const topName = top.type === 'u-' ? 'u-' : top.value;
+            if (
+              (rightAssoc[opName] && prec[topName] > prec[opName]) ||
+              (!rightAssoc[opName] && prec[topName] >= prec[opName])
+            ) {
+              output.push(ops.pop());
+            } else break;
+          }
+          ops.push(tok);
+        } else if (tok.type === '(') {
+          ops.push(tok);
+        } else if (tok.type === ')') {
+          while (ops.length && ops[ops.length - 1].type !== '(') {
+            output.push(ops.pop());
+          }
+          if (!ops.length) throw new Error('پرانتزها نامتوازن هستند.');
+          ops.pop();
+        }
+      }
+
+      while (ops.length) {
+        const top = ops.pop();
+        if (top.type === '(') throw new Error('پرانتزها نامتوازن هستند.');
+        output.push(top);
+      }
+
+      const stack = [];
+      for (const tok of output) {
+        if (tok.type === 'num') {
+          stack.push(tok.value);
+        } else if (tok.type === 'u-') {
+          if (stack.length < 1) throw new Error('عبارت ناقص است.');
+          stack.push(-stack.pop());
+        } else if (tok.type === 'op') {
+          if (stack.length < 2) throw new Error('عبارت ناقص است.');
+          const b = stack.pop();
+          const a = stack.pop();
+          let res;
+          if (tok.value === '+') res = a + b;
+          else if (tok.value === '-') res = a - b;
+          else if (tok.value === '*') res = a * b;
+          else if (tok.value === '/') {
+            if (b === 0) throw new Error('تقسیم بر صفر مجاز نیست.');
+            res = a / b;
+          } else if (tok.value === '^') res = Math.pow(a, b);
+          if (!Number.isFinite(res)) throw new Error('نتیجه خارج از محدوده است.');
+          stack.push(res);
+        }
+      }
+
+      if (stack.length !== 1) throw new Error('عبارت نامعتبر است.');
+      return stack[0];
+    }
+
+    document.getElementById('calcExprBtn').addEventListener('click', () => {
+      const box = document.getElementById('exprResult');
+      try {
+        const ans = evalExpression(exprInput.value);
+        const formatted = Number.isInteger(ans) ? ans : Number(ans.toFixed(8));
+        box.innerHTML = `جواب: <span class="ok">${formatted}</span>`;
+        pushHistory(`${exprInput.value} = ${formatted}`);
+      } catch (e) {
+        box.innerHTML = `<span class="err">${e.message}</span>`;
+      }
+    });
+
+    document.getElementById('clearExprBtn').addEventListener('click', () => {
+      exprInput.value = '';
+      document.getElementById('exprResult').textContent = 'نتیجه اینجا نمایش داده می‌شود.';
+    });
+
+    document.getElementById('calcRootBtn').addEventListener('click', () => {
+      const box = document.getElementById('rootResult');
+      const base = parseFloat(document.getElementById('baseInput').value);
+      const pow = parseFloat(document.getElementById('powInput').value);
+      const deg = parseFloat(document.getElementById('rootInput').value);
+
+      if (Number.isNaN(base)) {
+        box.innerHTML = '<span class="err">عدد پایه را وارد کنید.</span>';
+        return;
+      }
+
+      const lines = [];
+      if (!Number.isNaN(pow)) {
+        lines.push(`توان (${base}^${pow}): <span class="ok">${Math.pow(base, pow)}</span>`);
+      }
+      if (!Number.isNaN(deg) && deg !== 0) {
+        if (base < 0 && deg % 2 === 0) {
+          lines.push('<span class="err">جذر زوج عدد منفی در اعداد حقیقی تعریف نشده است.</span>');
+        } else {
+          const rootVal = base < 0 ? -Math.pow(-base, 1 / deg) : Math.pow(base, 1 / deg);
+          lines.push(`جذر با فرجه ${deg}: <span class="ok">${Number(rootVal.toFixed(8))}</span>`);
+        }
+      }
+      box.innerHTML = lines.join('<br>') || '<span class="err">توان یا فرجه معتبر وارد کنید.</span>';
+    });
+
+    function gcd(a, b) {
+      a = Math.abs(a); b = Math.abs(b);
+      while (b !== 0) { [a, b] = [b, a % b]; }
+      return a;
+    }
+
+    document.getElementById('calcGcdBtn').addEventListener('click', () => {
+      const box = document.getElementById('gcdResult');
+      const a = parseInt(document.getElementById('numA').value, 10);
+      const b = parseInt(document.getElementById('numB').value, 10);
+      if (Number.isNaN(a) || Number.isNaN(b) || a === 0 || b === 0) {
+        box.innerHTML = '<span class="err">دو عدد صحیح غیرصفر وارد کنید.</span>';
+        return;
+      }
+      const g = gcd(a, b);
+      const l = Math.abs(a * b) / g;
+      box.innerHTML = `ب.م.م: <span class="ok">${g}</span><br>ک.م.م: <span class="ok">${l}</span>`;
+      pushHistory(`GCD/LCM(${a}, ${b}) -> ${g}, ${l}`);
+    });
   </script>
 </body>
 </html>
